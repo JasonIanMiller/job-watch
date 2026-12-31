@@ -1,0 +1,139 @@
+# Job Watch settings: where to look, when, and how to tell you.
+#
+# Copy this file to sources.toml in your files folder (%USERPROFILE%\Job Watch) and edit
+# the copy. Every company, person, and place in it is made up or only an example.
+#
+# The watch reads your copy at every run, so an edit counts right away. A setting it
+# doesn't know is an error, so a misspelled one can't be ignored without a word.
+# After an edit, run:  python -B -m jobwatch check --live
+
+# Raise this when you change a search or a setting. The daily summary reports it.
+version = 1
+
+# ---------------------------------------------------------------- the search service
+[plan]
+vendor = "jsearch"
+tier = "free"                  # a note for you; nothing reads it as a rule
+monthly_quota = 200            # requests a month in your JSearch plan
+# When your quota resets. Live searches are refused while this is "unconfirmed".
+#   "calendar_month"      on the 1st
+#   "subscription_month"  on the day you subscribed: also set quota_reset_day
+quota_reset = "unconfirmed"
+# quota_reset_day = 9
+# quota_reset_time = "09:30"   # only if you know it; the watch learns it from JSearch
+test_reserve = 8               # requests kept back for `testplan`
+page_cap = 1                   # most pages for each search at each run; 1 page = 1 request
+paused = false                 # true stops every search and every Claude call
+
+# ---------------------------------------------------------------- when it works
+[window]
+timezone = "America/Chicago"   # every time in this file is in this time zone
+days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+start = "07:00"                # searches and Claude calls happen only from start to end
+end = "19:00"
+daily_summary = "19:00"        # one summary message a day, on your days
+
+# ---------------------------------------------------------------- the screener
+[screening]
+daily_cap = 40                 # most Claude calls a day
+# Nothing is screened until both of these are set. `calibrate` helps you choose them, or
+# choose them yourself. Use a full model ID, not a short name such as "haiku".
+# model = "claude-haiku-5-5"
+# effort = "low"               # low, medium, high, xhigh, or max
+# timeout_s = 180              # seconds for each call
+# Some sites copy other sites' jobs and give their own name as the employer. true drops a
+# listing like that before Claude sees it, unless the site's name is in the job's link. The
+# daily summary counts them by site: check it now and then for a real employer.
+# reject_scraper_copies = true
+
+# ---------------------------------------------------------------- your mailbox
+# Notices are filed in this mailbox's Inbox over IMAP. Nothing is sent to anyone else.
+# The password isn't here: set_secret.ps1 puts it in Windows Credential Manager.
+[mail]
+address = "you@example.com"
+host = "mail.example.com"      # your provider's IMAP server
+port = 993
+
+# ---------------------------------------------------------------- your job tracker
+# An Excel workbook you already keep, with a sheet named Pipeline and the columns Company,
+# Role, Notes, and Posting URL. A job already in it isn't screened or alerted again. The
+# watch only reads it, from a copy. Leave it blank if you have none.
+[tracker]
+workbook = ''                  # such as 'C:\Users\you\Documents\job_tracker.xlsx'
+
+# ---------------------------------------------------------------- alerts
+# Every match gets one label: Strong, Check, or Outside.
+[alerts]
+alert_on = ["Strong"]          # labels that send an alert, wherever the match came from
+repost_dismissed_days = 90     # a repost of a match you dismissed stays quiet this long
+expire_business_days = 5       # an open match expires after this many of your days
+
+# Extra labels that alert for jobs in the home area your rulebook lists.
+[home_area]
+alert_on = ["Strong", "Check"]
+
+# ---------------------------------------------------------------- searches
+# Each run of each search costs 1 request for each page. These three make 5 requests a
+# day, or about 115 a month. The watch refuses to search if the month won't fit your quota.
+# Short phrases tend to find more than long lists of titles joined with OR.
+#
+#   id           a short name that never changes; it's in the logs and counts
+#   date_posted  all, today, 3days, week, or month
+#   runs         HH:MM times, inside your window. A missed one runs once when the PC is back
+#   radius_km    optional, for a search in one place
+#   alert_on     optional: extra labels that alert for this search
+[[query]]
+id = "remote"
+label = "Remote garden programs"
+text = "garden program manager"
+remote_only = true
+date_posted = "today"
+runs = ["07:00", "12:00"]
+
+[[query]]
+id = "springfield"
+label = "Springfield gardens"
+text = "garden manager in Springfield, IL"
+remote_only = false
+radius_km = 60
+date_posted = "today"
+runs = ["07:00", "12:00"]
+
+# With fallback = "rotate" and use_fallback = true, this searches for one referral company
+# a day, in turn, using the words before the first company name in `text`.
+[[query]]
+id = "referral-companies"
+label = "Referral companies"
+text = 'garden manager "Example Gardens"'
+remote_only = false
+date_posted = "week"
+runs = ["07:00"]
+fallback = "rotate"
+use_fallback = true
+
+# ---------------------------------------------------------------- referrals
+# Companies where you know someone. A match there is tagged with their name. Delete these
+# if you have none.
+#
+#   names              the company's name as postings write it. Matches exactly, apart from
+#                      case, punctuation, and endings such as "Inc."
+#   domains            matches when any of the posting's links is on that site
+#   contact            people, separated by "; "
+#   in_referral_query  true puts the company in the rotation above
+#   alert_on           extra labels that alert for this company
+[[referral]]
+company = "Example Gardens"
+names = ["Example Gardens", "Example Gardens Group"]
+domains = ["examplegardens.example"]
+contact = "Pat Example; Sam Sample"
+contact_role = "former manager; neighbor"
+in_referral_query = true
+alert_on = ["Strong", "Check"]
+
+[[referral]]
+company = "Acme Parks"
+names = ["Acme Parks"]
+domains = []
+contact = "Lee Placeholder"
+contact_role = "former coworker"
+in_referral_query = true

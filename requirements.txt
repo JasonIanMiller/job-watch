@@ -1,0 +1,4 @@
+# Installed into %LOCALAPPDATA%\job-watch\venv. Everything else is Python's own library.
+openpyxl==3.1.5
+et_xmlfile==2.0.0
+tzdata==2026.6

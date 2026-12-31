@@ -1,0 +1,65 @@
+# A test plan for the search service: 7 calls, 1 page each, so 7 requests. They count
+# against [plan] test_reserve in your sources file.
+#
+# `python -B -m jobwatch testplan` lists them and sends nothing. To send one step:
+#   python -B -m jobwatch testplan --live --step 1
+# Look at each step's results before you run the next one.
+#
+#   query         sends a search from your sources file. Any key below overrides part of it
+#   text, remote_only, date_posted, radius_km   a search of its own, or the overrides
+#   next_page_of  sends the next page of an earlier call
+#
+# These use the searches in sources.example.toml. If yours have other ids, change them here.
+
+# Step 1: does it work at all? Shows your quota and when it resets.
+[[call]]
+id = "C01"
+step = 1
+query = "remote"
+purpose = "First call: the key, the response, the quota, and the reset time"
+
+# Step 2: the other searches, as written.
+[[call]]
+id = "C02"
+step = 2
+query = "springfield"
+purpose = "Search as written"
+
+[[call]]
+id = "C03"
+step = 2
+query = "referral-companies"
+purpose = "Search as written: today's company in the rotation"
+
+# Step 3: which wording finds more? Same week, short phrase against a list joined by OR.
+[[call]]
+id = "C04"
+step = 3
+text = "garden manager"
+remote_only = true
+date_posted = "week"
+purpose = "Wording A: one short phrase"
+
+[[call]]
+id = "C05"
+step = 3
+text = 'garden manager OR "head gardener" OR horticulturist'
+remote_only = true
+date_posted = "week"
+purpose = "Wording B: a list joined by OR"
+
+[[call]]
+id = "C06"
+step = 3
+next_page_of = "C04"
+purpose = "The next page: is a second page worth its request?"
+
+# Step 4: on a later morning, at your first run time. Does `today` catch jobs posted the
+# evening before?
+[[call]]
+id = "C07"
+step = 4
+text = "garden manager"
+remote_only = true
+date_posted = "today"
+purpose = "date_posted = today, early in the morning: compare with C04"
