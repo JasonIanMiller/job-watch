@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Your settings, results, and workbook belong outside this folder. This is a backstop.
+/sources.toml
+/rulebook.md
+*.sqlite
+*.db
+*.log
+*.eml
+*.xlsx
+*.csv
+.env*
